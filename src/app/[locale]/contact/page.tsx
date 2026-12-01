@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cx } from "@/components/cells";
@@ -9,10 +9,15 @@ import { getDictionary } from "@/i18n/dictionary";
 import { SITE } from "@/lib/site";
 import styles from "@/styles/grid.module.css";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : "en";
   const dict = getDictionary(locale);
+  // Setting openGraph here replaces the parent's, so carry its share image over.
+  const images = (await parent).openGraph?.images ?? [];
   return {
     title: dict.nav.contact,
     description: dict.contact.body,
@@ -22,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description: dict.contact.body,
       url: `${SITE.url}${localePath(locale, "/contact")}`,
       type: "website",
+      images,
     },
   };
 }
