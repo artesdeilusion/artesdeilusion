@@ -1,22 +1,28 @@
 :root {
-  --ink: #0b0b0b;
-  --ink-soft: #4a4a4a;
-  --paper: #ffffff;
-  --fog: #f5f5f5;
-  --line: #e6e6e6;
+  --ink: #ffffff;
+  --paper: #000000;
+  --muted: #9b9b9b;
+  --line: #333333;
+  --hover: #0f0f0f;
   --accent: #e31837;
-  --hero: #0b0b0b;
-  --page-x: clamp(1.25rem, 4vw, 3.5rem);
-  --page-gutter: var(--page-x);
-  --page-w: calc(100% - (var(--page-gutter) * 2));
-  --section-y: clamp(3.5rem, 7vw, 5.5rem);
+  --gutter: clamp(1rem, 2.75vw, 3.5rem);
+  --gap: clamp(2.5rem, 5vw, 5rem);
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Two nav rows on phones, one from 900px (see site.module.css). */
+  --header-h: calc(6rem + 2px);
+  color-scheme: dark;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-h: calc(4rem + 1px);
+  }
 }
 
 html {
   height: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
-}
+  }
 
 html,
 body {
@@ -45,8 +51,8 @@ a {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 28%, white);
-  color: var(--ink);
+  background: #fff;
+  color: #000;
 }
 
 img {

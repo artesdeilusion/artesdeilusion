@@ -1,0 +1,308 @@
+/*
+ * One screen: a heading band over a row of equal cards. Black squares between
+ * hairlines, a numbered label on top, a large title low down.
+ */
+.screen {
+  display: flex;
+  height: calc(100svh - var(--header-h));
+  min-height: 32rem;
+  flex-direction: column;
+  padding: 0 var(--gutter) var(--gutter);
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding-block: clamp(0.9rem, 3.5svh, 2.75rem);
+}
+
+.headline {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, min(5vw, 9svh), 6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.aside {
+  display: flex;
+  max-width: 26rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: right;
+}
+
+/* All cards share the width; the row scrolls only when they would get narrow. */
+.rail {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13.5rem, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  padding: clamp(0.9rem, min(1.8vw, 3.5svh), 2rem);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.card > :not(img):not(.scan):not(.fill) {
+  position: relative;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+
+/* Sized from the card, so long names always fit. */
+.title {
+  font-size: clamp(1.5rem, 13cqw, 4.5rem);
+  line-height: 1.02;
+}
+
+/* A whole sentence set as a title. */
+.title.sentence {
+  font-size: clamp(1.2rem, 8.5cqw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.text {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: clamp(0.82rem, 1.1vw, 1rem);
+  line-height: 1.55;
+}
+
+.foot {
+  display: flex;
+  min-height: 1.75rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.foot svg {
+  flex-shrink: 0;
+  transition: transform 0.3s;
+}
+
+.action {
+  transition: background-color 0.25s;
+}
+
+/* A card that is a button looks and lays out like every other card. */
+button.card {
+  align-items: stretch;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.action:hover,
+.action:focus-visible {
+  background: var(--hover);
+}
+
+.action:hover .foot svg,
+.action:focus-visible .foot svg {
+  transform: translate(3px, -3px);
+}
+
+/* Photo cards: black until pointed at, then the picture behind scan lines. */
+.photo,
+.scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s, transform 0.6s;
+}
+
+.photo {
+  object-fit: cover;
+  filter: brightness(0.62) saturate(1.1);
+}
+
+.scan {
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0 1px, transparent 1px 4px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 30%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+
+.action:hover .photo,
+.action:hover .scan,
+.action:focus-visible .photo,
+.action:focus-visible .scan {
+  opacity: 1;
+}
+
+.action:hover .photo {
+  transform: scale(1.04);
+}
+
+.action:hover .text {
+  color: #e8e8e8;
+}
+
+/* Touch screens cannot hover, so the picture stays on, dimmed. */
+@media (hover: none) {
+  .photo,
+  .scan {
+    opacity: 1;
+  }
+
+  .photo {
+    filter: brightness(0.42);
+  }
+}
+
+.controls {
+  display: flex;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.controls button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.controls button:disabled:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The allocation card: one bar per share. */
+.shares {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  list-style: none;
+}
+
+.shares li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.shares strong {
+  font-weight: 700;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: var(--line);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .headline {
+    font-size: clamp(1.75rem, min(8.5vw, 5svh), 3.5rem);
+  }
+
+  .aside {
+    align-items: flex-start;
+    font-size: 0.82rem;
+    text-align: left;
+  }
+
+  .rail {
+    grid-auto-columns: 82%;
+  }
+
+  /* Swiping replaces the buttons on small screens. */
+  .controls {
+    display: none;
+  }
+}

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 import { SITE } from "@/lib/site";
 
-const ROUTES = ["", "/about", "/investments", "/investors"] as const;
+const ROUTES = ["", "/contact"] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -13,13 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({
         url: `${SITE.url}/${locale}${route}`,
         lastModified: now,
-        changeFrequency: route === "" ? "weekly" : "monthly",
-        priority:
-          route === ""
-            ? 1
-            : route === "/investments" || route === "/about"
-              ? 0.9
-              : 0.7,
+        changeFrequency: "weekly",
+        priority: route === "" ? 1 : 0.7,
       });
     }
   }

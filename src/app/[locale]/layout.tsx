@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { defaultLocale, isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { NAV_HREFS, SITE } from "@/lib/site";
-import styles from "@/styles/site.module.css";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -120,11 +118,8 @@ export default async function LocaleLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <div className={styles.shell}>
-        <SiteHeader locale={locale} dict={dict} />
-        {children}
-        <SiteFooter locale={locale} dict={dict} />
-      </div>
+      <SiteHeader locale={locale} dict={dict} />
+      {children}
     </div>
   );
 }

@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "plus.unsplash.com" },
     ],
   },
+  // The former subpages are now screens on the single page.
+  async redirects() {
+    return ["about", "investments", "investors"].map((name) => ({
+      source: `/en/${name}`,
+      destination: `/en#${name}`,
+      permanent: true,
+    }));
+  },
   async rewrites() {
     return [
       { source: "/apple-touch-icon.png", destination: "/apple-icon.png" },

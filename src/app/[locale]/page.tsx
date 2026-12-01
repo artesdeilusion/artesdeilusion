@@ -1,79 +1,64 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
-import { CitiesStrip } from "@/components/cities-strip";
-import { AllocationBar } from "@/components/home/allocation-bar";
-import { CompareTable } from "@/components/home/compare-table";
-import { HeroScene } from "@/components/home/hero-scene";
-import { InvestorCta } from "@/components/home/investor-cta";
-import { Principles } from "@/components/home/principles";
-import { Reveal } from "@/components/reveal";
-import { isLocale, localePath } from "@/i18n/config";
+import { AllocationCard, cx, number, TextCard } from "@/components/cells";
+import { CompanyCards } from "@/components/company-cards";
+import { Screen } from "@/components/screen";
+import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import styles from "@/styles/home.module.css";
+import { SITE } from "@/lib/site";
+import styles from "@/styles/grid.module.css";
 
-export default async function HomePage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale: raw } = await params;
-  if (!isLocale(raw)) notFound();
-  const locale = raw;
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
+  const { about, investments, investors, rail } = dict;
+
+  const aboutCards = [
+    { title: about.whatWeDoTitle, body: about.whatWeDo },
+    { title: about.whyAiTitle, body: about.whyAi },
+    ...about.pillars,
+  ];
 
   return (
-    <main id="top" className={styles.main}>
-      <HeroScene dict={dict} />
+    <main>
+      <Screen view="" title={dict.hero.tagline} labels={rail} aside={<p>{dict.hero.subtitle}</p>}>
+        <CompanyCards dict={dict} />
+      </Screen>
 
-      <CitiesStrip dict={dict} />
+      <Screen view="#about" title={about.title} labels={rail} aside={<p>{about.body}</p>}>
+        {aboutCards.map((card, i) => (
+          <TextCard key={card.title} label={`${number(i)} / ${about.kicker}`} title={card.title} body={card.body} />
+        ))}
+      </Screen>
 
-      <section id="about" className={styles.about} aria-labelledby="home-about">
-        <div className={styles.aboutInner}>
-          <Reveal direction="left" className={styles.aboutHead}>
-            <p className={styles.kicker}>{dict.home.aboutKicker}</p>
-            <h2 id="home-about" className={styles.sectionTitle}>
-              {dict.home.aboutTitle}
-            </h2>
-            <p className={styles.sectionBody}>{dict.home.aboutBody}</p>
-            <Link className={styles.textLink} href={localePath(locale, "/about")}>
-              {dict.home.aboutLink}
-              <ArrowRight size={15} aria-hidden />
-            </Link>
-          </Reveal>
-          <CompareTable dict={dict} />
-        </div>
-      </section>
+      <Screen view="#investments" title={investments.title} labels={rail} aside={<p>{investments.intro}</p>}>
+        {investments.cards.slice(0, 2).map((card, i) => (
+          <TextCard key={card.title} label={`${number(i)} / ${investments.kicker}`} title={card.title} body={card.body} />
+        ))}
+        <AllocationCard label={`03 / ${investments.focusKicker}`} dict={dict} />
+        {investments.cards.slice(2).map((card, i) => (
+          <TextCard key={card.title} label={`${number(i + 3)} / ${investments.kicker}`} title={card.title} body={card.body} />
+        ))}
+      </Screen>
 
-      <section className={styles.allocation} aria-labelledby="alloc-title">
-        <div className={styles.allocationInner}>
-          <Reveal direction="up" className={styles.allocationHead}>
-            <div>
-              <p className={styles.kickerLight}>{dict.home.approachKicker}</p>
-              <h2 id="alloc-title" className={styles.sectionTitleLight}>
-                {dict.home.approachTitle}
-              </h2>
-            </div>
-            <p className={styles.sectionBodyLight}>{dict.home.approachBody}</p>
-          </Reveal>
-          <AllocationBar dict={dict} />
-        </div>
-      </section>
-
-      <section
-        id="investments"
-        className={styles.investments}
-        aria-labelledby="home-investments"
-      >
-        <div className={styles.investmentsInner}>
-          <Principles
-            dict={dict}
-            detailsHref={localePath(locale, "/investments")}
-          />
-        </div>
-      </section>
-
-      <InvestorCta dict={dict} />
+      <Screen view="#investors" title={investors.title} labels={rail} aside={<p>{investors.body}</p>}>
+        <TextCard label={`01 / ${investors.kicker}`} title={investors.groupTitle} body={investors.groupBody} />
+        {investors.points.map((point, i) => (
+          <TextCard key={point} sentence label={`${number(i + 1)} / ${investors.deskKicker}`} title={point} />
+        ))}
+        <a className={cx("card", "action")} href={`mailto:${SITE.email}`}>
+          <p className={styles.label}>05 / {investors.requestKicker}</p>
+          <div className={styles.body}>
+            <h3 className={styles.title}>{investors.ctaTitle}</h3>
+            <p className={styles.text}>{investors.ctaBody}</p>
+          </div>
+          <span className={styles.foot}>
+            {investors.write}
+            <ArrowUpRight size={30} strokeWidth={1} aria-hidden />
+          </span>
+        </a>
+      </Screen>
     </main>
   );
 }
